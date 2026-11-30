@@ -2,6 +2,8 @@
   "name": "cc-starter-kit",
   "description": "A small, stack-agnostic set of Claude Code skills and subagents: persistent task docs, plan and code review with fresh eyes, web research, and a shared standard for writing instructions for Claude.",
   "author": {
-    "name": "sthomas-cloudsentry"
-  }
+    "name": "Cloud-Sentry-Canada"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Cloud-Sentry-Canada/ClaudePlus"
 }
