@@ -24,6 +24,7 @@ Two sources shaped this version: Anthropic's [prompting best practices](https://
 - Most instructions written for older models are now unnecessary, and some do harm. A model that follows instructions closely will over-apply a line that was written to push a weaker model.
 - Write down only what Claude cannot work out from the code, and say why, so it can handle the cases you did not list.
 - Plain wording works. Capitals and "CRITICAL" make Claude apply a rule where it does not fit.
+- Step-by-step instructions get in a current model's way. Describe the task, the guardrails, and how to tell when it is done, then let it work.
 - Time is better spent giving Claude a way to check its own work than writing longer prompts.
 - A rule that can never be broken belongs in a hook or a deny rule, where Claude Code enforces it. Everything else is a guideline and should read like one.
 
@@ -67,7 +68,7 @@ The script only adds files under `.claude/skills` and `.claude/agents`. It leave
 
 Start Claude Code in the project and ask it to "set up CLAUDE.md for this repo". It will use the template in the `writing-claude-instructions` skill, fill in the commands it can confirm, and leave the rest for you.
 
-Keep the file to what Claude cannot learn from the code: the commands that prove a change works, places where the code is misleading, decisions made outside the repo, and anything you have had to correct twice. When Claude makes a mistake a line would have prevented, add the line then.
+Keep the file to what Claude cannot learn from the code: the commands that prove a change works, places where the code is misleading, decisions made outside the repo, and anything you have had to correct twice. Let it grow from real stumbles: when Claude makes the same mistake a second time, add the line that would have prevented it.
 
 ### 2. Give Claude a check to run
 
@@ -97,9 +98,15 @@ The kit covers what is common to every project. Each project's own procedures, s
 
 ## Keeping it lean
 
-Instructions go stale. When your default model changes, and otherwise a couple of times a year, go through each project's CLAUDE.md, rules, skills, agents, and hooks. For anything you are unsure about, remove it, run a real task, and put it back only if the result got worse. Running `/doctor prompt-audit` in a session flags instructions written for older models.
+Instructions go stale. What you wrote for one model often does not carry over to the next. The advice from the talk is blunt: every six months, delete your CLAUDE.md and your skills, then earn them back.
 
-The same goes for this kit. If a piece of it stops earning its place, delete it here.
+1. On a branch, remove the project's CLAUDE.md, rules, skills, and agents.
+2. Work on real tasks. Do not guess in advance what Claude will need.
+3. Bring a line back only after Claude has stumbled on the same thing more than once.
+
+Facts about the project, such as commands and required environment variables, usually come back, so it is fine to keep those. Leave deny rules and hooks that guard safety or permissions in place. Between reviews, running `/doctor prompt-audit` in a session flags instructions written for older models.
+
+The same goes for this kit. If a piece of it stops earning its place, delete it here. `dev-docs` is the most likely candidate, since current models hold long tasks together far better than the ones it was designed around.
 
 ## Upgrading from the first version
 

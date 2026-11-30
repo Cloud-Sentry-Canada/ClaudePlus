@@ -43,7 +43,7 @@ Use plain wording. Capitals, "CRITICAL", and "you MUST" were workarounds for old
 
 Describe the behavior you want instead of the one you don't. If an action needs a check and not a ban, say that. "Ask before deleting files" works better than "never delete files", because "never" is taken as absolute even where you would have wanted an exception.
 
-Give the goal and the constraints, then let Claude choose the steps. Script the steps only when the order really matters, as in a release.
+Describe the task, the guardrails, and how to tell when it is done, then let Claude choose the steps. Step-by-step scripts get in a current model's way. Use one only when the order really matters, as in a release.
 
 Skip the persona. One sentence about the job is useful. "You are an elite, world-class architect" adds nothing.
 
@@ -64,7 +64,7 @@ Some illustrations (the paths and commands are made up):
 
 To start one, copy [claude-md-template.md](claude-md-template.md) to `CLAUDE.md` at the project root. Fill in the commands by reading the project's manifest, scripts, and CI config, and run each one to confirm it works before writing it down. Leave Conventions and Gotchas empty unless you have real entries from the team or from corrections made in this session. Invented conventions are worse than none, and the file is meant to grow from actual mistakes.
 
-When Claude gets something wrong that a line in CLAUDE.md would have prevented, add that line then. That is the main way the file should grow.
+The file should grow from real stumbles. When Claude makes the same mistake a second time, add the line that would have prevented it. One slip is not enough, because every line gets read on every task from then on.
 
 ## Skills
 
@@ -84,6 +84,14 @@ Hooks are for the few rules with no exceptions. A hook that exits with code 2 bl
 
 ## Review it when the model changes
 
-Treat instructions as having a shelf life. When the team's default model changes, and otherwise a couple of times a year, go through CLAUDE.md, the rules, skills, agents, and hooks. For anything you are unsure about, remove it, run a real task, and put it back only if the result got worse. Delete cautions whose reason no longer holds, including notes Claude wrote for itself in earlier sessions. `/doctor prompt-audit` flags instructions written for older models, ones that point at files that no longer exist, and ones that contradict each other.
+Instructions have a shelf life. Something written for one model often does not carry over to the next. The Claude Code team deletes its own prompt with each new model and brings lines back one at a time, and their advice to teams using Claude Code is to delete CLAUDE.md and skills every six months. Do that here when the team's default model changes, and otherwise about twice a year:
+
+1. On a branch, remove CLAUDE.md, the rules, and the skills and agents.
+2. Work on real tasks. Do not guess in advance which instructions Claude will need, because the guess is often wrong.
+3. Bring a line back only after Claude has stumbled on the same thing more than once.
+
+Lines that state a fact about the project, such as a command or a required environment variable, are the ones most likely to come back, so it is reasonable to keep those and remove everything that tells Claude how to behave. Leave deny rules and hooks that guard safety or permissions in place. Those are enforcement, and their job does not change with the model.
+
+Between reviews, delete cautions whose reason no longer holds, including notes Claude wrote for itself in earlier sessions. `/doctor prompt-audit` flags instructions written for older models, ones that point at files that no longer exist, and ones that contradict each other.
 
 Field names and limits change between Claude Code releases, so check the current docs before relying on a detail: [skills](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [hooks](https://code.claude.com/docs/en/hooks), and [memory and CLAUDE.md](https://code.claude.com/docs/en/memory).

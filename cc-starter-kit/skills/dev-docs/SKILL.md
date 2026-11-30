@@ -22,7 +22,7 @@ Create `dev/active/<task-name>/`, using a short kebab-case name, with three file
 
 `<task-name>-plan.md` holds the goal and the approach, and changes rarely. State the goal in a sentence or two. Say what done looks like as something that can be checked: the exact commands that must pass, or the behavior someone can observe. Describe the approach and why it was chosen over the obvious alternatives, because the reasoning is the first thing lost between sessions. Note anything risky or hard to undo, and what should make whoever is doing the work stop and ask.
 
-`<task-name>-tasks.md` is the status of record, as a checklist in the order the steps should be done. Make each step small enough to finish and verify on its own, and say how to verify it. Keep it literal: a checked box means done and verified, not started.
+`<task-name>-tasks.md` is the status of record, as a checklist in the order the steps should be done. Make each step small enough to finish and verify on its own, and say how to verify it. Keep it literal: a checked box means done and verified, not started. The list records progress and is not a script, so reorder or replace steps when the work shows a better route, and update the file when you do.
 
 `<task-name>-context.md` holds working notes and changes often. Start it with the files that matter and what each is for, plus decisions and constraints that cannot be seen in the code. As work proceeds it collects short dated entries: what was done, what was learned, what comes next.
 
