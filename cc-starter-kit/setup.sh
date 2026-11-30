@@ -1,72 +1,105 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+# Copies the starter kit's skills and subagents into a project's .claude/ directory.
+#
+#   ./setup.sh <project-dir>           add what is missing, leave everything else alone
+#   ./setup.sh <project-dir> --force   also replace kit files that differ from this version
+#
+# It only writes under <project-dir>/.claude/skills and <project-dir>/.claude/agents.
+# It never touches settings.json, CLAUDE.md, or files the kit does not own.
+set -euo pipefail
 
-# Claude Code Starter Kit — Setup Script
-# Usage: ./setup.sh /path/to/your-project
-
-TARGET_DIR="${1:-.}"
-
-if [[ "$TARGET_DIR" == "." ]]; then
-    echo "Usage: ./setup.sh /path/to/your-project"
+usage() {
+    echo "Usage: $(basename "$0") <project-dir> [--force]"
     echo ""
-    echo "This will copy the .claude/ and dev/ directories into your project."
-    echo "Run with '.' to install into the current directory."
+    echo "  <project-dir>  the root of the project to install into"
+    echo "  --force        replace kit files in the project that differ from this version"
+}
+
+force=0
+target=""
+for arg in "$@"; do
+    case "$arg" in
+        --force) force=1 ;;
+        -h|--help) usage; exit 0 ;;
+        -*) echo "Unknown option: $arg" >&2; usage >&2; exit 2 ;;
+        *)
+            if [[ -n "$target" ]]; then
+                echo "Give one project directory at a time." >&2
+                exit 2
+            fi
+            target="$arg"
+            ;;
+    esac
+done
+
+if [[ -z "$target" ]]; then
+    usage >&2
+    exit 2
+fi
+if [[ ! -d "$target" ]]; then
+    echo "Not a directory: $target" >&2
+    exit 1
+fi
+
+# Resolve both paths up front so nothing below depends on the current directory.
+kit_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+target="$(cd "$target" && pwd)"
+
+if [[ "$target" == "$kit_dir" ]]; then
+    echo "That is the kit itself. Point this at the project you want to install into." >&2
+    exit 1
+fi
+
+added=0
+updated=0
+same=0
+differing=""
+
+install_tree() {
+    local src="$1" dest="$2" file rel out
+    while IFS= read -r file; do
+        rel="${file#"$src"/}"
+        out="$dest/$rel"
+        if [[ ! -e "$out" ]]; then
+            mkdir -p "$(dirname "$out")"
+            cp "$file" "$out"
+            added=$((added + 1))
+            echo "  added    ${out#"$target"/}"
+        elif cmp -s "$file" "$out"; then
+            same=$((same + 1))
+        elif [[ $force -eq 1 ]]; then
+            cp "$file" "$out"
+            updated=$((updated + 1))
+            echo "  updated  ${out#"$target"/}"
+        else
+            differing="${differing}  ${out#"$target"/}"$'\n'
+        fi
+    done < <(find "$src" -type f | sort)
+}
+
+echo "Installing into $target"
+install_tree "$kit_dir/skills" "$target/.claude/skills"
+install_tree "$kit_dir/agents" "$target/.claude/agents"
+echo ""
+echo "$added added, $updated updated, $same already up to date."
+
+if [[ -n "$differing" ]]; then
     echo ""
-    read -p "Install into current directory? [y/N] " confirm
-    if [[ "$confirm" != "y" && "$confirm" != "Y" ]]; then
-        echo "Aborted."
-        exit 1
-    fi
+    echo "These files exist in the project and differ from the kit, so they were left alone:"
+    printf '%s' "$differing"
+    echo "Run again with --force to replace them with the kit's version."
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-echo "Installing Claude Code Starter Kit into: $TARGET_DIR"
-echo ""
-
-# Copy .claude directory
-if [[ -d "$TARGET_DIR/.claude" ]]; then
-    echo "WARNING: $TARGET_DIR/.claude already exists."
-    read -p "Merge into existing .claude/? [y/N] " merge
-    if [[ "$merge" != "y" && "$merge" != "Y" ]]; then
-        echo "Aborted. Backup your .claude/ directory first, then retry."
-        exit 1
-    fi
+# The first version of this kit shipped hooks that this version retires.
+if [[ -e "$target/.claude/hooks/skill-activation-prompt.sh" || -e "$target/.claude/skills/skill-rules.json" ]]; then
+    echo ""
+    echo "This project still has files from the first version of the kit (hooks and"
+    echo "skill-rules.json). They are no longer used. The kit README explains how to"
+    echo "remove them under \"Upgrading from the first version\"."
 fi
 
-# Copy directories
-cp -r "$SCRIPT_DIR/.claude" "$TARGET_DIR/"
-mkdir -p "$TARGET_DIR/dev"
-cp "$SCRIPT_DIR/dev/README.md" "$TARGET_DIR/dev/"
-
-# Install hook dependencies
-echo "Installing hook dependencies..."
-cd "$TARGET_DIR/.claude/hooks"
-npm install 2>/dev/null || echo "npm install failed — you may need to run this manually"
-
-# Set permissions
-chmod +x "$TARGET_DIR/.claude/hooks/"*.sh
-
-# Add cache directory to .gitignore
-if [[ -f "$TARGET_DIR/.gitignore" ]]; then
-    if ! grep -q "\.claude/tsc-cache" "$TARGET_DIR/.gitignore" 2>/dev/null; then
-        echo "" >> "$TARGET_DIR/.gitignore"
-        echo "# Claude Code hook caches" >> "$TARGET_DIR/.gitignore"
-        echo ".claude/tsc-cache/" >> "$TARGET_DIR/.gitignore"
-        echo ".claude/hooks/node_modules/" >> "$TARGET_DIR/.gitignore"
-        echo "Added .claude/tsc-cache/ to .gitignore"
-    fi
+if [[ ! -e "$target/CLAUDE.md" && ! -e "$target/.claude/CLAUDE.md" && ! -e "$target/AGENTS.md" ]]; then
+    echo ""
+    echo "This project has no CLAUDE.md yet. Start Claude Code in it and ask:"
+    echo "  set up CLAUDE.md for this repo"
 fi
-
-echo ""
-echo "Done! Claude Code Starter Kit installed."
-echo ""
-echo "Next steps:"
-echo "  1. Edit .claude/skills/skill-rules.json — update pathPatterns for your project"
-echo "  2. Add your own skills in .claude/skills/your-skill/SKILL.md"
-echo "  3. Start Claude Code and test: ask about 'creating a skill'"
-echo ""
-echo "Optional:"
-echo "  - Add error-handling-reminder to settings.json Stop hooks"
-echo "  - Copy agents you want from .claude/agents/"
-echo "  - Use /dev-docs command for complex tasks"

@@ -1,98 +1,131 @@
 # Claude Code Starter Kit
 
-A reusable, project-agnostic Claude Code infrastructure kit extracted from [diet103/claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase).
+A small set of Claude Code skills and subagents that works in any project, whatever the stack, plus a shared standard for how we write instructions for Claude.
 
-## What This Gives You
+It has no hooks, no settings to merge, and nothing to `npm install`.
 
-- **Skill auto-activation** — hooks that pattern-match your prompts and suggest relevant skills automatically
-- **File change tracking** — PostToolUse hook that tracks which files/repos you've edited per session
-- **Dev docs persistence** — slash commands that create structured task docs surviving context resets
-- **Reusable agents** — 7 generic agents for architecture review, refactoring, docs, research, and more
-- **Skill development meta-skill** — a skill for creating new skills, following Anthropic best practices
+## What's in it
 
-## Quick Start (5 min)
+| Piece | Type | What it does |
+| --- | --- | --- |
+| `dev-docs` | skill | Writes a plan, a checklist, and working notes for a task under `dev/active/<task>/`, so work can continue across sessions or be handed to a teammate. |
+| `dev-docs-update` | skill | Brings those files up to date before you end a session or hand off. |
+| `writing-claude-instructions` | skill | Our standard for CLAUDE.md, rules, skills, subagents, and hooks. Claude uses it when you ask it to write or trim any of them, and it carries the CLAUDE.md template. |
+| `code-architecture-reviewer` | subagent | Reviews a change for how well it fits the existing codebase. Read-only. |
+| `plan-reviewer` | subagent | Reviews a plan before any code is written. Read-only. |
+| `web-research-specialist` | subagent | Researches a technical question and returns a short, sourced answer, keeping the search noise out of your session. Runs on Sonnet to keep cost down. |
 
-### 1. Copy `.claude/` into your project root
+The two reviewers run on whatever model your session uses. To change any of these, edit the `model:` line in the agent's file.
+
+## Why it's this small
+
+Two sources shaped this version: Anthropic's [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) and Boris Cherny's talk on how the Claude Code team [cut about 80% of its own system prompt](https://www.ycombinator.com/library/UN-boris-cherny-we-cut-80-of-claude-code-s-prompt). The Claude Code [best practices](https://code.claude.com/docs/en/best-practices) page says the same things from the product side. The short version:
+
+- Most instructions written for older models are now unnecessary, and some do harm. A model that follows instructions closely will over-apply a line that was written to push a weaker model.
+- Write down only what Claude cannot work out from the code, and say why, so it can handle the cases you did not list.
+- Plain wording works. Capitals and "CRITICAL" make Claude apply a rule where it does not fit.
+- Step-by-step instructions get in a current model's way. Describe the task, the guardrails, and how to tell when it is done, then let it work.
+- Time is better spent giving Claude a way to check its own work than writing longer prompts.
+- A rule that can never be broken belongs in a hook or a deny rule, where Claude Code enforces it. Everything else is a guideline and should read like one.
+
+Everything in the kit was held to that. Each subagent is here for one of the reasons a subagent is actually worth its cost: independent review, or keeping noisy output out of the main session.
+
+## Install
+
+### As a plugin
+
+This is the better choice when you use the kit in many repos, because updates reach every project without copying files again.
+
+In a project, run this once from your shell and commit the `.claude/settings.json` change it makes, so teammates get the marketplace registered when they trust the folder:
 
 ```bash
-cp -r cc-starter-kit/.claude /path/to/your-project/
+claude plugin marketplace add sthomas-cloudsentry/ClaudePlus --scope project
 ```
 
-### 2. Copy `dev/` directory (optional, for dev docs pattern)
+Then each person installs the plugin:
 
 ```bash
-cp -r cc-starter-kit/dev /path/to/your-project/
+claude plugin install cc-starter-kit@claudeplus --scope project
 ```
 
-### 3. Install hook dependencies
+Installed this way, the skills are namespaced, so you type `/cc-starter-kit:dev-docs`.
+
+While this repository is private, each person needs read access to it and git credentials already set up on their machine. For a company that should not have access to this repo, mirror it into that company's own GitHub organization and use that path in the first command.
+
+### By copying files
+
+This puts the skills and subagents straight into a project's `.claude/` directory. Nothing is namespaced, so you type `/dev-docs`.
 
 ```bash
-cd /path/to/your-project/.claude/hooks
-npm install
-chmod +x *.sh
+./setup.sh /path/to/your-project
 ```
 
-### 4. Customize `skill-rules.json`
+The script only adds files under `.claude/skills` and `.claude/agents`. It leaves your `settings.json`, your `CLAUDE.md`, and any file that already exists alone. To pick up a newer version of the kit later, run it again with `--force`, which replaces the kit's own files and nothing else.
 
-Edit `.claude/skills/skill-rules.json` — update `pathPatterns` to match your project structure.
+## After installing
 
-### 5. Add your own skills
+### 1. Write a short CLAUDE.md
 
-Create `.claude/skills/your-skill/SKILL.md` following the template in `skill-developer`.
+Start Claude Code in the project and ask it to "set up CLAUDE.md for this repo". It will use the template in the `writing-claude-instructions` skill, fill in the commands it can confirm, and leave the rest for you.
 
-## What's Included
+Keep the file to what Claude cannot learn from the code: the commands that prove a change works, places where the code is misleading, decisions made outside the repo, and anything you have had to correct twice. Let it grow from real stumbles: when Claude makes the same mistake a second time, add the line that would have prevented it.
 
-```
-.claude/
-├── settings.json              # Hook registration (essential + optional)
-├── hooks/                     # Automation scripts
-│   ├── skill-activation-prompt.sh/.ts   # Skill auto-suggestion (essential)
-│   ├── post-tool-use-tracker.sh         # File change tracking (essential)
-│   ├── error-handling-reminder.sh/.ts   # Error handling self-check (optional)
-│   ├── package.json / tsconfig.json     # Hook dependencies
-│   └── CONFIG.md                        # Customization guide
-├── skills/
-│   ├── skill-rules.json       # Trigger configuration for all skills
-│   └── skill-developer/       # Meta-skill for creating skills
-├── agents/                    # 7 generic agents
-│   ├── code-architecture-reviewer.md
-│   ├── code-refactor-master.md
-│   ├── documentation-architect.md
-│   ├── frontend-error-fixer.md
-│   ├── plan-reviewer.md
-│   ├── refactor-planner.md
-│   └── web-research-specialist.md
-└── commands/                  # Slash commands
-    ├── dev-docs.md            # Create dev docs for a task
-    └── dev-docs-update.md     # Update docs before context reset
+### 2. Give Claude a check to run
 
-dev/
-└── README.md                  # Dev docs pattern guide
+This matters more than anything else on this page. If Claude can run something that comes back pass or fail, it can find and fix its own mistakes without you watching.
+
+At a minimum, put the test, typecheck, and lint commands in `CLAUDE.md`. If a check has to pass before Claude is allowed to finish, enforce it with a `Stop` hook in `.claude/settings.json`. Swap in your own fastest reliable check:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "pnpm tsc --noEmit 1>&2 || exit 2" }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-## Key Concepts
+Exit code 2 is what sends Claude back to work, and whatever the command writes to stderr is what Claude reads as the reason.
 
-### Skill Auto-Activation
-The `UserPromptSubmit` hook reads `skill-rules.json`, matches keywords/intent patterns against your prompt, and injects skill suggestions before Claude processes your message. No more forgetting to activate skills.
+### 3. Add your own skills and rules
 
-### 500-Line Rule
-Keep each `SKILL.md` under 500 lines. Use `resources/` subdirectories for deep dives. Claude loads the main skill first, then loads resources only when needed (progressive disclosure).
+The kit covers what is common to every project. Each project's own procedures, such as how you release or how you write API docs, belong in that project's skills. Ask Claude to write one and it will follow the standard in `writing-claude-instructions`.
 
-### Dev Docs Pattern
-For complex tasks spanning multiple sessions, create persistent task docs:
-```
-dev/active/[task-name]/
-├── [task-name]-plan.md       # Strategic plan
-├── [task-name]-context.md    # Decisions, files, current state
-└── [task-name]-tasks.md      # Checklist
-```
+## Keeping it lean
 
-These survive context resets. Use `/dev-docs` to generate them.
+Instructions go stale. What you wrote for one model often does not carry over to the next. The advice from the talk is blunt: every six months, delete your CLAUDE.md and your skills, then earn them back.
 
-## Customization
+1. On a branch, remove the project's CLAUDE.md, rules, skills, and agents.
+2. Work on real tasks. Do not guess in advance what Claude will need.
+3. Bring a line back only after Claude has stumbled on the same thing more than once.
 
-See [.claude/hooks/CONFIG.md](.claude/hooks/CONFIG.md) for detailed customization options.
+Facts about the project, such as commands and required environment variables, usually come back, so it is fine to keep those. Leave deny rules and hooks that guard safety or permissions in place. Between reviews, running `/doctor prompt-audit` in a session flags instructions written for older models.
+
+The same goes for this kit. If a piece of it stops earning its place, delete it here. `dev-docs` is the most likely candidate, since current models hold long tasks together far better than the ones it was designed around.
+
+## Upgrading from the first version
+
+The first version shipped three hooks, a `skill-rules.json` trigger file, seven agents, and two slash commands. This version retires the hooks and trigger file, keeps three of the agents, and turns the commands into skills. In a project that has the old kit:
+
+1. In `.claude/settings.json`, remove the `UserPromptSubmit` entry that runs `skill-activation-prompt.sh`, the `PostToolUse` entry that runs `post-tool-use-tracker.sh`, and the `Stop` entry for `error-handling-reminder.sh` if you added it. Do this first, or every prompt will report a missing hook.
+2. Delete `.claude/hooks/`, `.claude/skills/skill-rules.json`, `.claude/skills/skill-developer/`, `.claude/tsc-cache/`, `.claude/commands/dev-docs.md`, `.claude/commands/dev-docs-update.md`, and `dev/README.md`. Keep anything in those folders that your team added itself.
+3. Delete the retired agents from `.claude/agents/`: `code-refactor-master`, `refactor-planner`, `documentation-architect`, and `frontend-error-fixer`.
+4. Install this version using either method above. With the copy method, add `--force` so the three remaining agents are replaced with their new versions.
+
+Existing task folders under `dev/active/` keep working as they are.
+
+What happened to each retired piece:
+
+- **Skill activation hook and `skill-rules.json`.** Claude Code loads skills from their `description`, so a second trigger system was duplicate work. It also ran on every prompt and told Claude to load a skill whenever a keyword matched, including in prompts that had nothing to do with the skill. If a skill is not loading when it should, improve its description. To load a skill for certain files, use `paths:` in its frontmatter.
+- **File tracker hook.** It recorded edits to a cache that nothing else in the kit read.
+- **Error handling reminder hook.** Output printed from a `Stop` hook never reaches Claude, so the reminder had no effect. A `Stop` hook that runs a real check, as shown above, does the job it was meant to do.
+- **Refactor, documentation, and frontend fixer agents.** Handing the main task to a subagent does not produce a better result and loses the context of your conversation. Ask Claude directly. If your team has a house style for docs or a size limit for components, put it in that project's CLAUDE.md or a skill.
 
 ## Credits
 
-Based on patterns from 6 months of production Claude Code use. Original showcase by [diet103](https://github.com/diet103/claude-code-infrastructure-showcase). MIT License.
+Parts of this kit derive from [diet103/claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase), used under the MIT License. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
