@@ -1,7 +1,23 @@
 # ClaudePlus
 
-Shared Claude Code setup for our projects.
+A small starter kit for [Claude Code](https://code.claude.com/docs): three skills, three subagents, and a standard for writing instructions for Claude. It works in any project, whatever the stack, and it has no hooks, no settings to merge, and nothing to install with npm.
 
-- [`cc-starter-kit/`](cc-starter-kit/README.md) holds the skills and subagents we install in every repo, along with our standard for writing instructions for Claude.
+The kit lives in [`cc-starter-kit/`](cc-starter-kit/README.md). Its README covers what is in it, why it is this small, and what to do after installing.
 
-This repository is also a Claude Code plugin marketplace named `claudeplus`, so the kit can be installed as a plugin and kept up to date from here. The [kit README](cc-starter-kit/README.md#install) has the commands.
+## Quick install
+
+Copy the kit into a project:
+
+```bash
+git clone https://github.com/Cloud-Sentry-Canada/ClaudePlus.git
+./ClaudePlus/cc-starter-kit/setup.sh /path/to/your-project
+```
+
+Or install it as a plugin, which keeps it up to date. This repository is a Claude Code plugin marketplace named `claudeplus`:
+
+```bash
+claude plugin marketplace add Cloud-Sentry-Canada/ClaudePlus --scope project
+claude plugin install cc-starter-kit@claudeplus --scope project
+```
+
+The [kit README](cc-starter-kit/README.md#install) explains both methods and when to choose each.

@@ -1,6 +1,6 @@
 # Claude Code Starter Kit
 
-A small set of Claude Code skills and subagents that works in any project, whatever the stack, plus a shared standard for how we write instructions for Claude.
+A small set of Claude Code skills and subagents that works in any project, whatever the stack, plus a standard for writing instructions for Claude.
 
 It has no hooks, no settings to merge, and nothing to `npm install`.
 
@@ -10,7 +10,7 @@ It has no hooks, no settings to merge, and nothing to `npm install`.
 | --- | --- | --- |
 | `dev-docs` | skill | Writes a plan, a checklist, and working notes for a task under `dev/active/<task>/`, so work can continue across sessions or be handed to a teammate. |
 | `dev-docs-update` | skill | Brings those files up to date before you end a session or hand off. |
-| `writing-claude-instructions` | skill | Our standard for CLAUDE.md, rules, skills, subagents, and hooks. Claude uses it when you ask it to write or trim any of them, and it carries the CLAUDE.md template. |
+| `writing-claude-instructions` | skill | A standard for CLAUDE.md, rules, skills, subagents, and hooks. Claude uses it when you ask it to write or trim any of them, and it carries the CLAUDE.md template. |
 | `code-architecture-reviewer` | subagent | Reviews a change for how well it fits the existing codebase. Read-only. |
 | `plan-reviewer` | subagent | Reviews a plan before any code is written. Read-only. |
 | `web-research-specialist` | subagent | Researches a technical question and returns a short, sourced answer, keeping the search noise out of your session. Runs on Sonnet to keep cost down. |
@@ -39,10 +39,10 @@ This is the better choice when you use the kit in many repos, because updates re
 In a project, run this once from your shell and commit the `.claude/settings.json` change it makes, so teammates get the marketplace registered when they trust the folder:
 
 ```bash
-claude plugin marketplace add sthomas-cloudsentry/ClaudePlus --scope project
+claude plugin marketplace add Cloud-Sentry-Canada/ClaudePlus --scope project
 ```
 
-Then each person installs the plugin:
+Then each person installs the plugin, once per clone:
 
 ```bash
 claude plugin install cc-starter-kit@claudeplus --scope project
@@ -50,14 +50,17 @@ claude plugin install cc-starter-kit@claudeplus --scope project
 
 Installed this way, the skills are namespaced, so you type `/cc-starter-kit:dev-docs`.
 
-While this repository is private, each person needs read access to it and git credentials already set up on their machine. For a company that should not have access to this repo, mirror it into that company's own GitHub organization and use that path in the first command.
+The repository is public, so no credentials are needed. If you want to change the kit for your own team, fork it and use your fork's path in the first command.
+
+This route has not been tested in Claude Code cloud sessions, which start from a fresh clone each time. If you work that way, use the copy method.
 
 ### By copying files
 
-This puts the skills and subagents straight into a project's `.claude/` directory. Nothing is namespaced, so you type `/dev-docs`.
+This puts the skills and subagents straight into a project's `.claude/` directory. They are committed with the project, so they work everywhere Claude Code runs, including cloud sessions. Nothing is namespaced, so you type `/dev-docs`.
 
 ```bash
-./setup.sh /path/to/your-project
+git clone https://github.com/Cloud-Sentry-Canada/ClaudePlus.git
+./ClaudePlus/cc-starter-kit/setup.sh /path/to/your-project
 ```
 
 The script only adds files under `.claude/skills` and `.claude/agents`. It leaves your `settings.json`, your `CLAUDE.md`, and any file that already exists alone. To pick up a newer version of the kit later, run it again with `--force`, which replaces the kit's own files and nothing else.
