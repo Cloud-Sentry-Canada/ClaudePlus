@@ -1,0 +1,14 @@
+{
+  "name": "claudeplus",
+  "description": "Shared Claude Code setup for our projects",
+  "owner": {
+    "name": "sthomas-cloudsentry"
+  },
+  "plugins": [
+    {
+      "name": "cc-starter-kit",
+      "source": "./cc-starter-kit",
+      "description": "Skills and subagents we install in every repo, plus our standard for writing instructions for Claude"
+    }
+  ]
+}
