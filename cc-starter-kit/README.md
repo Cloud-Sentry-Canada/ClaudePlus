@@ -129,6 +129,8 @@ What happened to each retired piece:
 - **Error handling reminder hook.** Output printed from a `Stop` hook never reaches Claude, so the reminder had no effect. A `Stop` hook that runs a real check, as shown above, does the job it was meant to do.
 - **Refactor, documentation, and frontend fixer agents.** Handing the main task to a subagent does not produce a better result and loses the context of your conversation. Ask Claude directly. If your team has a house style for docs or a size limit for components, put it in that project's CLAUDE.md or a skill.
 
-## Credits
+## License and credits
 
-Parts of this kit derive from [diet103/claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase), used under the MIT License. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Released under the [MIT License](../LICENSE).
+
+Parts of this kit derive from [diet103/claude-code-infrastructure-showcase](https://github.com/diet103/claude-code-infrastructure-showcase), also under the MIT License. Its notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

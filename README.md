@@ -21,3 +21,7 @@ claude plugin install cc-starter-kit@claudeplus --scope project
 ```
 
 The [kit README](cc-starter-kit/README.md#install) explains both methods and when to choose each.
+
+## License
+
+Released under the [MIT License](LICENSE). Parts of the kit derive from another MIT project, and its notice is in [THIRD_PARTY_NOTICES.md](cc-starter-kit/THIRD_PARTY_NOTICES.md).
