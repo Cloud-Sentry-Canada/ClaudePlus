@@ -132,6 +132,17 @@ What a `SessionStart` hook prints is added to Claude's context, and the `compact
 
 The kit covers what is common to every project. Each project's own procedures, such as how you release or how you write API docs, belong in that project's skills. Ask Claude to write one and it will follow the standard in `writing-claude-instructions`.
 
+## Adding it to a project already under way
+
+Nothing needs backfilling. Install the kit with either method above, then do one thing while the context still exists, which is to write down the work in progress.
+
+- If a long session is open on the current task, run `/dev-docs` in it before it compacts or you clear it. With no argument it plans the work under discussion, so the decisions and constraints agreed in that conversation land in `dev/active/<task>/`.
+- If no such session exists, start a fresh one, describe where the work stands, and run `/dev-docs` with that description. Claude reads the code the task touches before it writes the plan.
+
+Leave an existing `CLAUDE.md` mostly as it is. Add a line only for a rule you have had to repeat. If a rule that must always hold lives in a rule file with a `paths:` filter or in a subfolder's `CLAUDE.md`, move it to the root file. From there the routine is the one in [Plan for long sessions](#3-plan-for-long-sessions).
+
+Only work that spans sessions needs task files. A task you will finish in one short sitting does not.
+
 ## Keeping it lean
 
 Instructions go stale. What you wrote for one model often does not carry over to the next. The advice from the talk is blunt: every six months, delete your CLAUDE.md and your skills, then earn them back.
