@@ -35,6 +35,16 @@ If you are unsure about a line, test it. Remove it, run a real task, and see whe
 
 If you catch yourself adding emphasis to a line because Claude keeps missing it, one of two things is going on. Either the file has grown long enough that the line gets lost, in which case shorten the file. Or the line is a rule with no exceptions, in which case make it a hook. The reverse also holds: a hook that enforces a preference should be deleted so Claude can use its judgment.
 
+## Know what a long session keeps
+
+A long conversation gets compacted: Claude Code replaces it with a summary and reloads some files from disk. Where an instruction lives decides whether it comes through.
+
+- The project-root `CLAUDE.md`, rules without a `paths:` filter, and auto memory are read again from disk, so they come through whole.
+- Rules with a `paths:` filter and `CLAUDE.md` files in subfolders are summarized away with the conversation. They load again the next time Claude reads or edits a matching file.
+- Anything said only in the conversation comes through as whatever the summary kept. Nothing marks what was dropped, so Claude carries on as if it still had the full picture.
+
+So a rule that has to hold for a whole session belongs in the root `CLAUDE.md` or in a rule with no `paths:` filter. When the user states the same constraint a second time in one session, that is the moment to offer to move it into a file. A constraint that belongs to one task and not to the project goes in that task's notes, which is what the `dev-docs` skills are for.
+
 ## Word it so Claude can generalize
 
 Say what to do and why. A reason lets Claude handle the cases the rule did not anticipate. A bare command gets applied blindly or dropped.
@@ -68,7 +78,7 @@ The file should grow from real stumbles. When Claude makes the same mistake a se
 
 ## Skills
 
-A skill's `description` is always in context and is how Claude decides to load the skill, so that is where the effort goes. Say what the skill does and when to use it, in the words someone would actually type, with the main use case first. The body loads only when the skill is used and then stays in context for the rest of the session. Keep it to what Claude could not find on its own, and move long reference material into files next to `SKILL.md` that the body links to.
+A skill's `description` is always in context and is how Claude decides to load the skill, so that is where the effort goes. Say what the skill does and when to use it, in the words someone would actually type, with the main use case first. The body loads only when the skill is used and then stays in context for the rest of the session. Keep it to what Claude could not find on its own, and move long reference material into files next to `SKILL.md` that the body links to. After a compaction a long body is put back cut off from the end, so the instructions that matter most go near the top.
 
 Two frontmatter fields do jobs people often try to do with prose. `paths:` loads the skill when Claude works on matching files. `disable-model-invocation: true` means only a person can start it with `/name`, which is what you want for anything with side effects, such as a deploy or a release.
 
@@ -82,6 +92,8 @@ A subagent starts without the conversation, so its file and the brief it is hand
 
 Hooks are for the few rules with no exceptions. A hook that exits with code 2 blocks the action, and what it wrote to stderr goes back to Claude as the reason. That is how a `Stop` hook can hold a turn open until the typecheck passes. Printing advice does not work the same way. Plain output reaches Claude from only a few events, mainly `UserPromptSubmit` and `SessionStart`, so a reminder printed from a `Stop` or `PostToolUse` hook is read by nobody. Prefer a hook that runs a real check over one that prints a reminder.
 
+Compaction is the one place where printing is the point. A `SessionStart` hook with the `compact` matcher runs right after a compaction and its output is added to the new context, so it can put back what a summary would lose, such as a pointer to the task's notes. Output from a `PreCompact` hook goes to the summarizer as instructions on what to keep.
+
 ## Review it when the model changes
 
 Instructions have a shelf life. Something written for one model often does not carry over to the next. The Claude Code team deletes its own prompt with each new model and brings lines back one at a time, and their advice to teams using Claude Code is to delete CLAUDE.md and skills every six months. Do that here when the team's default model changes, and otherwise about twice a year:
@@ -94,4 +106,4 @@ Lines that state a fact about the project, such as a command or a required envir
 
 Between reviews, delete cautions whose reason no longer holds, including notes Claude wrote for itself in earlier sessions. `/doctor prompt-audit` flags instructions written for older models, ones that point at files that no longer exist, and ones that contradict each other.
 
-Field names and limits change between Claude Code releases, so check the current docs before relying on a detail: [skills](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [hooks](https://code.claude.com/docs/en/hooks), and [memory and CLAUDE.md](https://code.claude.com/docs/en/memory).
+Field names and limits change between Claude Code releases, so check the current docs before relying on a detail: [skills](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [hooks](https://code.claude.com/docs/en/hooks), [memory and CLAUDE.md](https://code.claude.com/docs/en/memory), and [what survives compaction](https://code.claude.com/docs/en/context-window#what-survives-compaction).

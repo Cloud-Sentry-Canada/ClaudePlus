@@ -10,7 +10,7 @@ Task: $ARGUMENTS
 
 If no task is given above, plan the work under discussion in the conversation. If `dev/active/` already has a directory for this task, read its files and continue from where they leave off instead of starting again.
 
-This is for work that spans several sessions, several days, or more than one person, and for plans the user wants to review before any code is written. Long sessions are compacted automatically, so there is no need for it on a task that will be finished in one sitting. If the task is that small, say so and offer to just do it.
+This is for work that spans several sessions, several days, or more than one person, and for plans the user wants to review before any code is written. A task that will be finished in one sitting usually does not need it, so if the task is that small, say so and offer to just do it. The exception is a sitting long enough to be compacted. Compaction replaces the conversation with a summary, and decisions and constraints that were agreed only in conversation are what a summary tends to drop, so they are worth having in these files.
 
 ## Before writing
 

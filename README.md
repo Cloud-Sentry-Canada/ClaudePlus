@@ -2,7 +2,7 @@
 
 A small starter kit for [Claude Code](https://code.claude.com/docs): three skills, three subagents, and a standard for writing instructions for Claude. It works in any project, whatever the stack, and it has no hooks, no settings to merge, and nothing to install with npm.
 
-The kit lives in [`cc-starter-kit/`](cc-starter-kit/README.md). Its README covers what is in it, why it is this small, and what to do after installing.
+The kit lives in [`cc-starter-kit/`](cc-starter-kit/README.md). Its README covers what is in it, why it is this small, what to do after installing, and how to add it to a project that is already under way.
 
 ## Quick install
 
